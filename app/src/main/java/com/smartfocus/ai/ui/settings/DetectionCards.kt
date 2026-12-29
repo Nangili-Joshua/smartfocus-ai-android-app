@@ -177,6 +177,7 @@ internal fun technicalDetails(checks: List<ScreenCheck>, versionOf: (String) -> 
         ${screen.packageName} ${versionOf(screen.packageName)}
         result: ${check.kind}, evidence: ${check.evidence}
         tab: ${screen.shortVideoTabSelected}, pages: ${screen.fullScreenPages}, video: ${screen.videoPlayer}
+        swipes: ${check.swipes}
         title found: ${check.title != null}, verdict: ${check.verdict}
         parts: ${screen.largeParts.joinToString()}
         """.trimIndent()

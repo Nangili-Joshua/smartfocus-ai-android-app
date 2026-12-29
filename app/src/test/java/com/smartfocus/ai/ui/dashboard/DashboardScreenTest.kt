@@ -12,10 +12,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.smartfocus.ai.data.detection.DetectionKind
+import com.smartfocus.ai.data.settings.AppSettings
 import com.smartfocus.ai.data.usage.AppCategory
 import com.smartfocus.ai.data.usage.DayUsage
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.minutes
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +60,30 @@ class DashboardScreenTest {
         thursday.assertIsSelected()
         rule.onNodeWithText("Thursday, January 1").assertExists()
         rule.onNodeWithContentDescription("Discipline score: 50 out of 100").assertExists()
+    }
+
+    @Test
+    fun detectionProblemsAreShownEvenWithoutUsageAccess() {
+        assertEquals(SetupStep.ChooseApps, nextSetupStep(anyAppChosen = false, detectionIsOn = false, isRunning = false))
+        assertEquals(SetupStep.TurnOnDetection, nextSetupStep(anyAppChosen = true, detectionIsOn = false, isRunning = false))
+        assertEquals(SetupStep.RestartDetection, nextSetupStep(anyAppChosen = true, detectionIsOn = true, isRunning = false))
+        rule.setContent {
+            dashboardState(days, null, hasAccess = false)?.let {
+                DashboardContent(it, {}, {}) { SetupCard(SetupStep.TurnOnDetection, {}) }
+            }
+        }
+        rule.onNodeWithText("Detection is off: nothing is stopped yet").assertExists()
+    }
+
+    @Test
+    fun strictIsOneTapAway() {
+        var strict: Boolean? = null
+        val look = LastLook("YouTube", 0, DetectionKind.ShortVideos)
+        rule.setContent { StatusCard(ProtectionStatus(null, listOf("YouTube"), look, AppSettings()), { strict = it }) }
+        rule.onNodeWithText("Short videos", substring = true).assertExists()
+        rule.onNodeWithText("It interrupts you after 20 s of distraction.").assertExists()
+        rule.onNodeWithText("Block short videos at once").performClick()
+        assertEquals(true, strict)
     }
 
     @Test

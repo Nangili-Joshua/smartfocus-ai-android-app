@@ -11,7 +11,7 @@ import org.junit.Test
 
 class InterruptionPolicyTest {
     private val policy = InterruptionPolicy()
-    private val block = AppSettings(distractionResponse = DistractionResponse.Block)
+    private val block = AppSettings(distractionResponse = DistractionResponse.Block, graceSeconds = 60)
 
     /** Checks every two seconds and returns the second at which it interrupts, or null. */
     private fun firstInterruption(
@@ -25,6 +25,12 @@ class InterruptionPolicyTest {
     @Test
     fun blocksOnlyAfterTheGracePeriod() {
         assertEquals(60 to InterruptionType.Block, firstInterruption(Verdict.Entertainment, 0..200))
+    }
+
+    @Test
+    fun strictBlocksAtOnceButNeverLearning() {
+        assertEquals(0 to InterruptionType.Block, firstInterruption(null, 0..20, AppSettings().strict()))
+        assertNull(firstInterruption(Verdict.Learning, 22..200, AppSettings().strict()))
     }
 
     @Test

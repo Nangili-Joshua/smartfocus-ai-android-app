@@ -4,8 +4,8 @@ import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 
 /** Limits that keep reading fast, even on very complicated screens. */
-private const val MAX_PARTS = 400
-private const val MAX_DEPTH = 40
+private const val MAX_PARTS = 1_500
+private const val MAX_DEPTH = 80
 
 /** A part this tall, compared with the screen, counts as large. */
 private const val LARGE = 0.5f
@@ -47,6 +47,11 @@ class ScreenReader {
             }
         }
 
+        // Asking Android for the known names finds them even on a screen with very many parts.
+        shortVideoParts[packageName].orEmpty().forEach { name ->
+            val found = root.findAccessibilityNodeInfosByViewId("$packageName:id/$name").orEmpty()
+            if (found.any { it.isVisibleToUser && it.height() >= screenHeight * LARGE }) largeParts += name
+        }
         visit(root, depth = 0)
         return ScreenSnapshot(packageName, largeParts, tabSelected, fullScreenPages, videoPlayer)
     }

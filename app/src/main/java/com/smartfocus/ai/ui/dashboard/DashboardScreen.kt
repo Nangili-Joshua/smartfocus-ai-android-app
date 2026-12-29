@@ -37,11 +37,17 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val setupStep by viewModel.setupStep.collectAsStateWithLifecycle()
+    val protection by viewModel.protection.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
     state?.let {
         DashboardContent(it, viewModel::selectDay, onReviewApps) {
-            setupStep?.let { step -> SetupCard(step, onOpenSettings, viewModel::hideSetup, Modifier.fillMaxWidth()) }
+            protection?.let { status ->
+                if (status.step == null) {
+                    StatusCard(status, viewModel::setStrict, Modifier.fillMaxWidth())
+                } else {
+                    SetupCard(status.step, onOpenSettings, Modifier.fillMaxWidth())
+                }
+            }
         }
     }
 }
@@ -60,9 +66,9 @@ internal fun DashboardContent(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
+        // Detection comes first: without it nothing is stopped. Usage Access is only for the numbers.
+        setup()
         if (!state.hasAccess) UsageAccessCard(Modifier.fillMaxWidth())
-        // One thing at a time: the rest of the setup comes after Usage Access.
-        if (state.hasAccess) setup()
         // Without access there may still be earlier history worth showing.
         if (!state.hasAccess && !state.hasAnyUsage) return@Column
         Text(

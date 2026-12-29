@@ -122,11 +122,10 @@
     <string name="setup_apps_title">Next step: choose apps</string>
     <string name="setup_apps_help">Choose the apps in which SmartFocus should look for short videos and endless scrolling. You can also do this later with the gear icon at the top.</string>
     <string name="setup_apps_button">Choose apps</string>
-    <string name="setup_detection_title">Last step: turn on detection</string>
+    <string name="setup_detection_title">Detection is off: nothing is stopped yet</string>
     <string name="setup_detection_help">In the list that opens, look for SmartFocus AI. On Samsung phones it is under Installed apps. Tap it and turn it on.</string>
     <string name="setup_restricted_help">Is the switch grey, or does Android say Restricted setting? Open App info, tap the three dots at the top right, and choose Allow restricted settings. Then try again.</string>
     <string name="setup_app_info">Open App info</string>
-    <string name="setup_hide">Hide this</string>
     <string name="content_title">3. Tell learning from entertainment</string>
     <string name="content_what">SmartFocus can read the title of the video you are watching and judge it on your phone. When it is not sure, it says so and does not guess.</string>
     <string name="content_switch">Judge video titles</string>
@@ -296,4 +295,16 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <string name="setup_restart_title">Detection has stopped</string>
+    <string name="setup_restart_help">The switch is on, but Android is not running detection. Open the accessibility settings, turn SmartFocus AI off, and turn it on again.</string>
+    <string name="status_title">SmartFocus is watching</string>
+    <string name="status_apps">Apps: %1$s</string>
+    <string name="status_last">Last look: %1$s at %2$s. %3$s.</string>
+    <string name="status_no_look">Open one of these apps for a moment, then come back. This line then shows what SmartFocus saw.</string>
+    <string name="status_strict">Strict: short videos and endless scrolling are blocked at once.</string>
+    <string name="status_nothing">It does not interrupt you, because you chose Do nothing in Settings.</string>
+    <string name="status_at_once">It interrupts you at once.</string>
+    <string name="status_wait">It interrupts you after %1$s of distraction.</string>
+    <string name="status_be_strict">Block short videos at once</string>
+    <string name="status_be_gentle">Warn me first instead</string>
 </resources>

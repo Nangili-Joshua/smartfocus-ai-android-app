@@ -13,7 +13,6 @@ import com.smartfocus.ai.blocking.InterruptionPolicy
 import com.smartfocus.ai.classifier.findTitle
 import com.smartfocus.ai.data.detection.Detection
 import com.smartfocus.ai.data.settings.AppSettings
-import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,6 +50,7 @@ class SmartFocusAccessibilityService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        app.detectionLog.setRunning(true)
         ruleWatcher.start(scope)
         scope.launch { app.settingsStore.settings.collect { settings = it } }
         scope.launch {
@@ -79,11 +79,11 @@ class SmartFocusAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Android 8 does not report the direction, so there every scroll counts as vertical. */
     private fun AccessibilityEvent.isVertical(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.P || abs(scrollDeltaY) > abs(scrollDeltaX)
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.P || countsAsVertical(scrollDeltaX, scrollDeltaY)
 
     private suspend fun checkWhileOpen() {
+        app.detectionLog.setRunning(true)
         app.detectionRepository.markMonitoredToday()
         do {
             val watchedAppIsOpen = check(System.currentTimeMillis())
@@ -95,6 +95,7 @@ class SmartFocusAccessibilityService : AccessibilityService() {
     /** Checks the screen once. Returns false when none of the chosen apps is in front. */
     private suspend fun check(time: Long): Boolean {
         shown?.let { return checkWhileCovered(it, time) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) clearCache() // Always look at the real screen
         val root = if (screenIsOn()) rootInActiveWindow else null
         val openApp = root?.packageName?.toString()?.takeIf { it in watchedApps }
         if (root == null || openApp == null) {
@@ -112,7 +113,8 @@ class SmartFocusAccessibilityService : AccessibilityService() {
             app.contentClassifier.judge(it, settings.usefulWordList, settings.distractingWordList)
         }
         contentTimer.add(openApp, verdict, time)
-        app.detectionLog.add(ScreenCheck(time, snapshot, kind, evidence, title, verdict))
+        val swipes = tracker.recentSwipes(openApp, time)
+        app.detectionLog.add(ScreenCheck(time, snapshot, kind, evidence, title, verdict, swipes))
         save(tracker.observe(openApp, kind, time, verdict))
         val rules = ruleWatcher.rulesFor(
             packageName = openApp,
@@ -193,6 +195,7 @@ class SmartFocusAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        app.detectionLog.setRunning(false)
         // Saved in the app's own scope, because this service's scope ends here.
         tracker.finish()?.let { last -> app.scope.launch { app.detectionRepository.save(last) } }
         scope.cancel()

@@ -20,8 +20,8 @@ android {
         applicationId = "com.smartfocus.ai"
         minSdk = 26 // Android 8.0
         targetSdk = 36 // Android 16
-        versionCode = 10
-        versionName = "1.0.0"
+        versionCode = 11
+        versionName = "1.1.0"
 
         // The two kinds of phone processor, and x86_64 for the emulator.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }

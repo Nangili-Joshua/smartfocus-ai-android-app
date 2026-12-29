@@ -53,14 +53,15 @@ class DetectionTrackerTest {
         tracker.movement("app", 5_000)
         assertEquals(2, tracker.recentSwipes("app", 6_000))
         assertEquals(0, tracker.recentSwipes("other", 6_000))
-        assertEquals(0, tracker.recentSwipes("app", 100_000))
+        assertEquals(2, tracker.recentSwipes("app", 100_000))
+        assertEquals(0, tracker.recentSwipes("app", 200_000))
     }
 
     @Test
-    fun aMinuteOfSwipingIsContinuousScrolling() {
+    fun halfAMinuteOfSwipingIsContinuousScrolling() {
         for (second in 0L..65L step 5) {
             tracker.movement("app", second * 1_000)
-            if (second < 60) assertNull(tracker.kindAt("app", second * 1_000, isShortVideo = false))
+            if (second < 30) assertNull(tracker.kindAt("app", second * 1_000, isShortVideo = false))
         }
         assertEquals(ContinuousScrolling, tracker.kindAt("app", 66_000, isShortVideo = false))
         assertEquals(ShortVideos, tracker.kindAt("app", 66_000, isShortVideo = true))
@@ -68,6 +69,12 @@ class DetectionTrackerTest {
         // The distraction began with the first swipe, not when it was recognised.
         tracker.observe("app", ContinuousScrolling, 66_000)
         assertEquals(Detection("app", ContinuousScrolling, 0, 66_000, 14), tracker.finish())
+    }
+
+    @Test
+    fun swipesBetweenLongVideosAreRemembered() {
+        for (second in 0L..120L step 40) tracker.movement("app", second * 1_000)
+        assertEquals(4, tracker.recentSwipes("app", 125_000))
     }
 
     @Test

@@ -12,8 +12,11 @@ private const val SWIPE_LENGTH = 1_500L
 
 /** A longer rest than this between swipes ends a run of scrolling. */
 private const val SCROLL_REST = 20_000L
-private const val SCROLL_MIN_SWIPES = 10
-private const val SCROLL_MIN_TIME = 60_000L
+private const val SCROLL_MIN_SWIPES = 6
+private const val SCROLL_MIN_TIME = 30_000L
+
+/** Swipes are remembered this long to recognise a video feed, where you swipe only between videos. */
+private const val SWIPE_MEMORY = 180_000L
 
 /** Leaving for less than this, for example to read a notification, does not end a distraction. */
 private const val LEAVE_GRACE = 10_000L
@@ -44,6 +47,7 @@ class DetectionTracker {
     /** The current run of swipes in one app, without long rests. */
     private val run = ArrayDeque<Long>()
     private var runPackage: String? = null
+    private val recent = ArrayDeque<Long>()
     private var lastMovement = 0L
 
     val isTracking: Boolean get() = ongoing != null
@@ -58,15 +62,18 @@ class DetectionTracker {
         lastMovement = time
         if (sameSwipe) return
 
+        if (packageName != runPackage) recent.clear()
+        recent.addLast(time)
+        while (time - recent.first() > SWIPE_MEMORY) recent.removeFirst()
         if (packageName != runPackage || run.isNotEmpty() && time - run.last() > SCROLL_REST) run.clear()
         runPackage = packageName
         run.addLast(time)
         ongoing?.let { if (it.packageName == packageName) it.swipes++ }
     }
 
-    /** Swipes in this app during the last minute. */
+    /** Swipes in this app during the last three minutes. */
     fun recentSwipes(packageName: String, time: Long): Int =
-        if (packageName == runPackage) run.count { time - it <= 60_000 } else 0
+        if (packageName == runPackage) recent.count { time - it <= SWIPE_MEMORY } else 0
 
     fun kindAt(packageName: String, time: Long, isShortVideo: Boolean): DetectionKind? = when {
         isShortVideo -> DetectionKind.ShortVideos

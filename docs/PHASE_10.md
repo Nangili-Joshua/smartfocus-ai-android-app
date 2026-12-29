@@ -4,7 +4,7 @@
 
 The names below can differ a little between One UI versions. The search field at the top of the Settings app finds most of them.
 
-1. Send `SmartFocusAI-1.0.0.apk` to the phone and tap it in **My Files**.
+1. Send `SmartFocusAI-1.1.0.apk` to the phone and tap it in **My Files**.
 2. If Samsung blocks it: **Settings** > **Security and privacy** > **Auto Blocker** > off. Turn it on again after the installation.
 3. Allow **My Files** to install apps when Android asks, then tap **Install**. If Play Protect warns about an unknown app, that is because it does not come from the Play Store.
 4. Open SmartFocus AI and tap **Open Android settings** on the first card. Turn on **Usage Access** for SmartFocus AI.

@@ -44,6 +44,14 @@ class ShortVideoRulesTest {
     }
 
     @Test
+    fun scrollsWithoutADirectionCount() {
+        assertTrue(countsAsVertical(0, 300))
+        assertTrue(countsAsVertical(0, 0))
+        assertTrue(countsAsVertical(-1, -1)) // Android's value for "not reported"
+        assertFalse(countsAsVertical(300, 0))
+    }
+
+    @Test
     fun tabNamesMustMatchExactly() {
         assertTrue(isShortVideoTab("Shorts"))
         assertTrue(isShortVideoTab("Reels, tab 2 of 6"))

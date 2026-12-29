@@ -22,7 +22,7 @@ import com.smartfocus.ai.ui.components.formatDuration
 import java.util.Date
 import kotlin.time.Duration.Companion.seconds
 
-private val graceOptions = listOf(0, 30, 60, 120, 300, 600)
+private val graceOptions = listOf(0, 10, 20, 30, 60, 120, 300, 600)
 private val emergencyOptions = listOf(5, 10, 30, 60)
 
 /** When and how SmartFocus interrupts you, and the emergency pause. */

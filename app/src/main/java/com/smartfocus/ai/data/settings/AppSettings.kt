@@ -25,11 +25,10 @@ data class AppSettings(
     /** Words you typed, separated by commas. */
     val usefulWords: String = "",
     val distractingWords: String = "",
-    val setupHidden: Boolean = false,
     val distractionResponse: DistractionResponse = DistractionResponse.Warn,
     val unsureResponse: UnsureResponse = UnsureResponse.Ask,
     /** How long a distraction may last before you are interrupted. */
-    val graceSeconds: Int = 60,
+    val graceSeconds: Int = 20,
     val emergencyMinutes: Int = 10,
     /** Nothing interrupts you before this time, in milliseconds. Set by the emergency button. */
     val pausedUntil: Long = 0,
@@ -42,6 +41,26 @@ data class AppSettings(
     /** Shows a review of your day in a notification each evening. */
     val dailyReview: Boolean = false,
 ) {
+    /** True when every distraction is blocked at once, except what was judged as learning. */
+    val isStrict: Boolean
+        get() = distractionResponse == DistractionResponse.Block &&
+            unsureResponse == UnsureResponse.Distracting && graceSeconds == 0
+
+    fun strict() = copy(
+        distractionResponse = DistractionResponse.Block,
+        unsureResponse = UnsureResponse.Distracting,
+        graceSeconds = 0,
+        pausedUntil = 0,
+    )
+
+    fun gentle() = AppSettings().let {
+        copy(
+            distractionResponse = it.distractionResponse,
+            unsureResponse = it.unsureResponse,
+            graceSeconds = it.graceSeconds,
+        )
+    }
+
     val usefulWordList: List<String> get() = usefulWords.toWordList()
     val distractingWordList: List<String> get() = distractingWords.toWordList()
 
@@ -61,7 +80,6 @@ class SettingsStore(private val context: Context) {
             saved[JUDGE_CONTENT] = new.judgeContent
             saved[USEFUL_WORDS] = new.usefulWords
             saved[DISTRACTING_WORDS] = new.distractingWords
-            saved[SETUP_HIDDEN] = new.setupHidden
             saved[DISTRACTION_RESPONSE] = new.distractionResponse.name
             saved[UNSURE_RESPONSE] = new.unsureResponse.name
             saved[GRACE_SECONDS] = new.graceSeconds
@@ -81,7 +99,6 @@ class SettingsStore(private val context: Context) {
             judgeContent = saved[JUDGE_CONTENT] ?: default.judgeContent,
             usefulWords = saved[USEFUL_WORDS] ?: default.usefulWords,
             distractingWords = saved[DISTRACTING_WORDS] ?: default.distractingWords,
-            setupHidden = saved[SETUP_HIDDEN] ?: default.setupHidden,
             distractionResponse = enumFrom(saved[DISTRACTION_RESPONSE], default.distractionResponse),
             unsureResponse = enumFrom(saved[UNSURE_RESPONSE], default.unsureResponse),
             graceSeconds = saved[GRACE_SECONDS] ?: default.graceSeconds,
@@ -101,7 +118,6 @@ class SettingsStore(private val context: Context) {
         val JUDGE_CONTENT = booleanPreferencesKey("judge_content")
         val USEFUL_WORDS = stringPreferencesKey("useful_words")
         val DISTRACTING_WORDS = stringPreferencesKey("distracting_words")
-        val SETUP_HIDDEN = booleanPreferencesKey("setup_hidden")
         val DISTRACTION_RESPONSE = stringPreferencesKey("distraction_response")
         val UNSURE_RESPONSE = stringPreferencesKey("unsure_response")
         val GRACE_SECONDS = intPreferencesKey("grace_seconds")

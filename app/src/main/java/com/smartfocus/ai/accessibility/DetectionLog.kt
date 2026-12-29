@@ -16,6 +16,8 @@ data class ScreenCheck(
     /** The title that was judged and the result. Only ever kept in memory. */
     val title: String? = null,
     val verdict: Verdict? = null,
+    /** Swipes that were counted in the last three minutes. */
+    val swipes: Int = 0,
 )
 
 /** The latest results, so you can test detection. Kept in memory only, and gone when the app stops. */
@@ -24,6 +26,15 @@ class DetectionLog {
 
     /** Latest first. */
     val checks: StateFlow<List<ScreenCheck>> = _checks.asStateFlow()
+
+    private val _running = MutableStateFlow(false)
+
+    /** True while Android really runs screen detection, which can differ from the switch in its settings. */
+    val running: StateFlow<Boolean> = _running.asStateFlow()
+
+    fun setRunning(running: Boolean) {
+        _running.value = running
+    }
 
     fun add(check: ScreenCheck) = _checks.update { earlier ->
         val last = earlier.firstOrNull()
