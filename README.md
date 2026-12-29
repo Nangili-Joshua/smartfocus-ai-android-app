@@ -4,6 +4,8 @@ A personal, offline Android app that helps you notice and interrupt distracting 
 
 **Status:** Version 1.1.0. All ten phases are built. What changed since 1.0.0 is in [docs/CHANGES_1.1.md](docs/CHANGES_1.1.md). Recognition in the real YouTube, Instagram and Facebook still has to be checked on a phone (see [docs/PHASE_9.md](docs/PHASE_9.md)).
 
+**[Download the app (APK, version 1.1.0)](https://github.com/Nangili-Joshua/smartfocus-ai-android-app/raw/apk/SmartFocusAI-1.1.0.apk)**
+
 To install the finished app, follow [docs/PHASE_10.md](docs/PHASE_10.md). To open the project in Android Studio, follow [docs/PHASE_1.md](docs/PHASE_1.md). Each phase has its own guide in `docs`.
 
 ## Roadmap
